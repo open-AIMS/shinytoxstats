@@ -23,12 +23,17 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      # One package per step: resolving both together fails, because toxstats
-      # then arrives twice, once directly and once from shinytoxstats' Remotes.
+      # The pkgdepends in the webR 0.6.0 image fails to resolve a GitHub
+      # reference to toxstats, so build it from a local checkout instead.
+      - uses: actions/checkout@v6
+        with:
+          repository: open-AIMS/toxstats
+          path: toxstats-src
+
       - name: Build toxstats
         uses: r-wasm/actions/build-rwasm@v3
         with:
-          packages: open-AIMS/toxstats
+          packages: local::toxstats-src
           repo-path: wasm
           image-path: _image
           webr-image: ghcr.io/r-wasm/webr:v${{ env.WEBR_VERSION }}
