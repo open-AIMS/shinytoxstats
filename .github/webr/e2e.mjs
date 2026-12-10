@@ -59,6 +59,22 @@ async function tab(app, name) {
 // application instead, which takes the same route through the service worker.
 async function download(locator, name) {
   await locator.waitFor({ state: "attached", timeout: 120000 });
+  // Shiny sets the link's href only once its tab has been shown.
+  await locator.evaluate(
+    (link) =>
+      new Promise((resolve, reject) => {
+        const start = Date.now();
+        const timer = setInterval(() => {
+          if (link.getAttribute("href")) {
+            clearInterval(timer);
+            resolve();
+          } else if (Date.now() - start > 120000) {
+            clearInterval(timer);
+            reject(new Error(`${link.id} never received an href`));
+          }
+        }, 100);
+      }),
+  );
   const href = await locator.getAttribute("href");
   const result = await locator.evaluate(async (link) => {
     const response = await fetch(link.href);
@@ -123,7 +139,7 @@ try {
 
   // A worked example, run as a first-time user would.
   const exampleTable = await runAnalysis(app, "example");
-  console.log(exampleTable);
+  console.log("example endpoints:", exampleTable);
   check(
     "report button left out in the browser",
     (await app.locator("#download_report").count()) === 0 &&
@@ -133,6 +149,7 @@ try {
   check("results spreadsheet downloads", isXlsx(results, 4), `${results.length} bytes`);
 
   await tab(app, "4. Reproduce");
+  await app.locator("#code").getByText("tox_test(").waitFor({ timeout: 120000 });
   const shown = await app.locator("#code").innerText();
   check("reproducible code shown", shown.includes("tox_test("));
   const script = (await download(app.locator("#download_code"), "analysis.R")).toString();
@@ -150,6 +167,7 @@ try {
   await app.locator("#data_message").getByText(`${rows} rows`).waitFor({ timeout: 120000 });
   check("CSV upload read", true, `${rows} rows`);
   const csvTable = await runAnalysis(app, "csv-upload");
+  console.log("csv-upload endpoints:", csvTable);
   check("CSV upload gives the example's endpoints", csvTable === exampleTable);
 
   await tab(app, "1. Data");
@@ -158,6 +176,7 @@ try {
   await app.locator("#data_message").getByText(`${rows} rows`).waitFor({ timeout: 120000 });
   check("spreadsheet upload read", true);
   const xlsxTable = await runAnalysis(app, "xlsx-upload");
+  console.log("xlsx-upload endpoints:", xlsxTable);
   check("spreadsheet upload gives the example's endpoints", xlsxTable === exampleTable);
 
   // The template the application offers must read back into it.
