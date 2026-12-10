@@ -199,23 +199,36 @@ app_server <- function(input, output, session) {
       "Load some data first."
     ))
     warnings <- character(0)
-    result <- withCallingHandlers(
-      tryCatch(
-        do.call(
-          toxstats::tox_test,
-          c(list(value), analysis_arguments(settings()))
+    result <- shiny::withProgress(
+      message = "Running the analysis",
+      withCallingHandlers(
+        tryCatch(
+          do.call(
+            toxstats::tox_test,
+            c(list(value), analysis_arguments(settings()))
+          ),
+          error = function(e) {
+            structure(conditionMessage(e), class = "run_error")
+          }
         ),
-        error = function(e) structure(conditionMessage(e), class = "run_error")
-      ),
-      warning = function(w) {
-        warnings <<- c(warnings, conditionMessage(w))
-        invokeRestart("muffleWarning")
-      }
+        warning = function(w) {
+          warnings <<- c(warnings, conditionMessage(w))
+          invokeRestart("muffleWarning")
+        }
+      )
     )
     list(result = result, warnings = warnings)
   })
 
+  # Shiny computes fit() only when its output is visible, so show Results on
+  # Run; otherwise the analysis waits until the user opens the tab.
+  shiny::observeEvent(input$run, bslib::nav_select("nav", "3. Results"))
+
   output$results_ui <- shiny::renderUI({
+    shiny::validate(shiny::need(
+      isTRUE(input$run > 0),
+      "Choose the settings on the Analysis tab, then press Run the analysis."
+    ))
     outcome <- fit()
     if (inherits(outcome$result, "run_error")) {
       return(bslib::card(

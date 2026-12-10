@@ -110,7 +110,19 @@ async function runAnalysis(app, label) {
   await tab(app, "2. Analysis");
   const start = Date.now();
   await app.locator("#run").click();
-  await tab(app, "3. Results");
+  // The application itself must show Results and say that it is working.
+  const shown = await app
+    .locator('a[data-value="3. Results"].active')
+    .waitFor({ timeout: 10000 })
+    .then(() => true, () => false);
+  check(`${label}: Run shows the Results tab`, shown);
+  if (!shown) await tab(app, "3. Results");
+  const progress = await app
+    .locator(".shiny-notification, .shiny-progress-notification")
+    .first()
+    .waitFor({ state: "attached", timeout: 15000 })
+    .then(() => true, () => false);
+  check(`${label}: progress is shown while the analysis runs`, progress);
   await idle(app);
   await app
     .locator("#endpoints table tbody tr, #results_ui .alert-danger")
