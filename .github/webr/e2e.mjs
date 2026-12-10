@@ -54,14 +54,25 @@ async function tab(app, name) {
   await app.locator(`a[data-value="${name}"]`).click();
 }
 
+// Playwright reports a download served by a service worker as cancelled, and
+// Shinylive serves every download that way. Fetch the link from inside the
+// application instead, which takes the same route through the service worker.
 async function download(locator, name) {
-  const [file] = await Promise.all([
-    page.waitForEvent("download", { timeout: 120000 }),
-    locator.click(),
-  ]);
-  const target = path.join(outDir, name);
-  await file.saveAs(target);
-  return readFileSync(target);
+  await locator.waitFor({ state: "attached", timeout: 120000 });
+  const href = await locator.getAttribute("href");
+  const result = await locator.evaluate(async (link) => {
+    const response = await fetch(link.href);
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    return {
+      status: response.status,
+      disposition: response.headers.get("content-disposition"),
+      bytes: Array.from(bytes),
+    };
+  });
+  const buffer = Buffer.from(result.bytes);
+  writeFileSync(path.join(outDir, name), buffer);
+  console.log(`  ${name}: ${href} -> ${result.status}, ${result.disposition}`);
+  return buffer;
 }
 
 function isXlsx(buffer, sheets) {
