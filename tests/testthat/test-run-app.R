@@ -7,6 +7,12 @@ test_that("run_app returns a shiny application object", {
   expect_s3_class(app, "shiny.appobj")
 })
 
+test_that("the report is offered everywhere except under webR", {
+  expect_true(shinytoxstats:::report_available("linux-gnu"))
+  expect_true(shinytoxstats:::report_available("mingw32"))
+  expect_false(shinytoxstats:::report_available("emscripten"))
+})
+
 test_that("the template workbook has a sheet for each kind of endpoint", {
   path <- withr::local_tempfile(fileext = ".xlsx")
   write_template(path)

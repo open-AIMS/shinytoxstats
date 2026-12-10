@@ -77,6 +77,18 @@ write_template <- function(path) {
   invisible(path)
 }
 
+#' Whether the full report can be offered
+#'
+#' The report is rendered by Quarto, which cannot run under webR, so the
+#' browser build of the application leaves the report out.
+#'
+#' @param os The operating system, as `R.version$os` gives it.
+#' @return `TRUE` or `FALSE`.
+#' @noRd
+report_available <- function(os = R.version$os) {
+  !identical(os, "emscripten")
+}
+
 #' Render the report
 #'
 #' @param fit A `tox_test` object.

@@ -249,7 +249,17 @@ app_server <- function(input, output, session) {
         shiny::div(
           class = "mt-3",
           shiny::downloadButton("download_xlsx", "Results as a spreadsheet"),
-          shiny::downloadButton("download_report", "Full report")
+          if (report_available()) {
+            shiny::downloadButton("download_report", "Full report")
+          } else {
+            shiny::span(
+              class = "text-muted ms-2",
+              paste(
+                "The full report is available when shinytoxstats is",
+                "installed and run locally."
+              )
+            )
+          }
         )
       ),
       bslib::card(

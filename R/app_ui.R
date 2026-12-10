@@ -8,6 +8,9 @@ app_ui <- function() {
     theme = bslib::bs_theme(version = 5, preset = "flatly"),
     id = "nav",
     header = disclaimer_banner(),
+    # Results and Reproduce scroll instead of filling the window. Filled, their
+    # cards shrink to nothing on a laptop screen and the tables never render.
+    fillable = c("1. Data", "2. Analysis"),
 
     bslib::nav_panel(
       title = "1. Data",

@@ -13,3 +13,4 @@
 ^air\.toml$
 ^\.editorconfig$
 ^_pkgdown\.yml$
+^shinylive$

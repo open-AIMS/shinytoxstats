@@ -61,6 +61,31 @@ Four steps, in the order a laboratory works.
 
 Results export as a rendered report, a spreadsheet, or an R script.
 
+## The browser version
+
+The application also runs in a web browser at
+<https://open-aims.github.io/shinytoxstats/app/>, with nothing to install. It
+runs there under webR, a build of R that executes inside the browser, and uses
+the same `toxstats` code as an installed copy. Everything described above is
+available except the rendered report, which needs Quarto and cannot be produced
+in a browser. The spreadsheet and the R script can still be exported, and the
+script reproduces the analysis in any installation of R.
+
+The browser version is slower to start and to run. On a first visit the browser
+downloads R and the packages the application uses, about 80 MB, and later
+visits reuse what it has kept. In our tests on GitHub's build machines the
+example data appeared about 15 seconds after the page was opened, and an
+analysis of a worked example, including the bootstrap interval for the IC25,
+took about 17 to 19 seconds. A fixed set of 19 analyses took about four times
+as long under webR as in R installed on the same machine (175 and 41 seconds).
+
+Each change is checked under webR before the browser version is published. The
+test suites of `toxstats` and `shinytoxstats` are run under webR, and 19
+analyses covering every test and point estimate the EPA flowcharts can select
+are compared with the same analyses in an installed R. The application is then
+driven in a headless browser through data entry, file upload, analysis,
+plotting and each export.
+
 ## The point about reproducibility
 
 A result obtained only by clicking cannot be checked by anyone else, and
@@ -74,10 +99,12 @@ checked.
 
 ## Where the data goes
 
-Nowhere. `run_app()` runs the application on the machine it is called from, so
-effluent monitoring results a laboratory may not be permitted to upload stay
-where they are. Hosting it is possible, but that is a decision with a data
-governance dimension and is not the default.
+Nowhere. `run_app()` runs the application on the machine it is called from.
+The browser version also runs entirely on the user's computer: GitHub Pages
+supplies the application's files, but data pasted or uploaded into it are
+analysed inside the browser and are not sent to any server. Effluent
+monitoring results that a laboratory may not be permitted to upload therefore
+stay on the laboratory's computer with either version.
 
 ## Testing
 

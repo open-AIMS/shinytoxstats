@@ -6,6 +6,15 @@ template:
 development:
   mode: auto
 
+navbar:
+  structure:
+    left: [app, intro, reference, articles, tutorials, news]
+  components:
+    app:
+      text: Open the application
+      icon: fa-play
+      href: https://open-aims.github.io/shinytoxstats/app/
+
 reference:
   - title: Running the interface
     contents:
