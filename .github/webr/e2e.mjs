@@ -95,7 +95,9 @@ async function runAnalysis(app, label) {
     const height = box ? Math.round(box.height) : 0;
     check(`${label}: ${id} table visible`, height > 100, `${height} px high`);
   }
-  return app.locator("#endpoints table").evaluate((t) => t.textContent);
+  return app
+    .locator("#endpoints .dataTables_scrollBody table")
+    .evaluate((t) => t.textContent);
 }
 
 try {
