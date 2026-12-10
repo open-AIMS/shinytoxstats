@@ -1,0 +1,180 @@
+# Builds the browser version of the application and publishes it at
+# https://open-aims.github.io/shinytoxstats/app/, beside the pkgdown site.
+#
+# The webR and Shinylive versions below must agree: Shinylive assets 0.10.12,
+# which the CRAN shinylive package 0.5.0 uses, run webR 0.6.0 (R 4.6.0).
+on:
+  push:
+    branches: [main, shinylive]
+  pull_request:
+  workflow_dispatch:
+
+name: shinylive.yaml
+
+permissions: read-all
+
+env:
+  WEBR_VERSION: "0.6.0"
+
+jobs:
+  wasm:
+    name: Build WebAssembly binaries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: r-wasm/actions/build-rwasm@v3
+        with:
+          packages: |
+            open-AIMS/toxstats
+            .
+          repo-path: wasm
+          image-path: _image
+          webr-image: ghcr.io/r-wasm/webr:v${{ env.WEBR_VERSION }}
+
+      - name: List the repository
+        run: find wasm -type f | sort
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wasm-repo
+          path: wasm
+
+  webr-check:
+    name: Tests and comparison under webR
+    needs: wasm
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/checkout@v6
+        with:
+          repository: open-AIMS/toxstats
+          path: toxstats-src
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: wasm-repo
+          path: wasm
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install webR
+        working-directory: .github/webr
+        run: npm install --no-save webr@${{ env.WEBR_VERSION }}
+
+      - name: Run the test suites and analyses under webR
+        run: |
+          mkdir -p out
+          npx --yes http-server wasm -p 8080 -s &
+          sleep 3
+          node .github/webr/check.mjs http://localhost:8080 toxstats-src . out
+
+      - uses: r-lib/actions/setup-r@v2
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: github::open-AIMS/toxstats
+
+      - name: Compare with native R
+        run: |
+          Rscript .github/webr/analyses.R out/native.rds
+          Rscript .github/webr/compare.R out/native.rds out/webr.rds
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: webr-check
+          path: out
+
+  export:
+    name: Export and test in a browser
+    needs: wasm
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: r-lib/actions/setup-r@v2
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::shinylive
+            any::openxlsx
+            github::open-AIMS/toxstats
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: wasm-repo
+          path: wasm
+
+      - name: Export the application
+        run: |
+          Rscript -e 'shinylive::export("shinylive", "_site/app")'
+          cp -r wasm _site/app/wasm
+
+      - name: Write the files to upload
+        run: |
+          mkdir -p e2e-input
+          Rscript -e '
+            utils::write.csv(toxstats::fathead_c1, "e2e-input/fathead_c1.csv", row.names = FALSE)
+            openxlsx::write.xlsx(toxstats::fathead_c1, "e2e-input/fathead_c1.xlsx")
+          '
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright
+        working-directory: .github/webr
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Test the application in Chromium
+        run: |
+          npx --yes http-server _site -p 8080 -s &
+          sleep 3
+          node .github/webr/e2e.mjs http://localhost:8080/app/ e2e-input e2e-out
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e
+          path: e2e-out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: _site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [webr-check, export]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: _site
+
+      # The pkgdown workflow deploys to the same branch with clean: false, so
+      # each leaves the other's files in place.
+      - name: Deploy to the app folder of gh-pages
+        uses: JamesIves/github-pages-deploy-action@d92aa235d04922e8f08b40ce78cc5442fcfbfa2f # v4.8.0
+        with:
+          branch: gh-pages
+          folder: _site/app
+          target-folder: app
+          clean: true
