@@ -12,7 +12,7 @@ mkdirSync(outDir, { recursive: true });
 const browser = await chromium.launch();
 const context = await browser.newContext({
   acceptDownloads: true,
-  viewport: { width: 1400, height: 1000 },
+  viewport: { width: 1366, height: 768 },
 });
 const page = await context.newPage();
 
@@ -80,7 +80,7 @@ async function runAnalysis(app, label) {
   await app
     .locator("#endpoints table tbody tr, #results_ui .alert-danger")
     .first()
-    .waitFor({ timeout: 300000 });
+    .waitFor({ state: "attached", timeout: 300000 });
   timings[`run: ${label}`] = (Date.now() - start) / 1000;
   await page.screenshot({
     path: path.join(outDir, `results-${label}.png`),
@@ -90,7 +90,12 @@ async function runAnalysis(app, label) {
   check(`${label}: analysis runs`, failed === 0);
   const plot = await app.locator("#plot img").getAttribute("src");
   check(`${label}: plot drawn`, plot && plot.startsWith("data:image/"));
-  return app.locator("#endpoints table").innerText();
+  for (const id of ["endpoints", "comparisons"]) {
+    const box = await app.locator(`#${id}`).boundingBox();
+    const height = box ? Math.round(box.height) : 0;
+    check(`${label}: ${id} table visible`, height > 100, `${height} px high`);
+  }
+  return app.locator("#endpoints table").evaluate((t) => t.textContent);
 }
 
 try {
