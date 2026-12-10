@@ -1,0 +1,19 @@
+Package: shinytoxstats
+Version: 0.0.0.9000
+Depends: R (>= 4.1)
+Imports: bslib, chk (>= 0.10.0), DT, ggplot2, openxlsx, readxl, shiny,
+        toxstats, tools, utils
+Suggests: quarto, testthat (>= 3.0.0), withr
+License: GPL (>= 3)
+MD5sum: 7ae546e319ef3717cf08123e46c80ba7
+NeedsCompilation: no
+
+Package: toxstats
+Version: 0.0.0.9000
+Depends: R (>= 4.1)
+Imports: chk (>= 0.10.0), kSamples (>= 1.2.10), stats
+Suggests: boot, covr, ecotoxicology, knitr, MASS, multcomp, mvtnorm,
+        nortest, quarto, rmarkdown, testthat (>= 3.0.0), withr
+License: GPL (>= 2)
+MD5sum: b8f68cffa679105eba2d1044d2d7c3d6
+NeedsCompilation: no
