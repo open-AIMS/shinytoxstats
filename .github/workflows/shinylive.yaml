@@ -92,7 +92,7 @@ jobs:
 
       - name: Compare with native R
         run: |
-          Rscript .github/webr/analyses.R out/native.rds
+          time Rscript .github/webr/analyses.R out/native.rds
           Rscript .github/webr/compare.R out/native.rds out/webr.rds
 
       - uses: actions/upload-artifact@v4

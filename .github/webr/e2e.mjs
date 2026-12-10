@@ -20,6 +20,14 @@ const consoleLog = [];
 page.on("console", (m) => consoleLog.push(`[${m.type()}] ${m.text()}`));
 page.on("pageerror", (e) => consoleLog.push(`[pageerror] ${e.message}`));
 
+// Bytes a first visit transfers, which sets how long the application takes to
+// start on a slow connection.
+let transferred = 0;
+context.on("requestfinished", async (request) => {
+  const sizes = await request.sizes().catch(() => null);
+  if (sizes) transferred += sizes.responseBodySize + sizes.responseHeadersSize;
+});
+
 const timings = {};
 const checks = [];
 function check(name, ok, detail = "") {
@@ -137,6 +145,8 @@ try {
   timings["interface shown"] = (Date.now() - start) / 1000;
   await app.locator("#data_message").getByText("rows").waitFor({ timeout: 300000 });
   timings["example data shown"] = (Date.now() - start) / 1000;
+  timings["MB transferred to show example data"] =
+    Math.round(transferred / 1e5) / 10;
   await page.screenshot({ path: path.join(outDir, "data.png"), fullPage: true });
   check("example data loads", true);
 
