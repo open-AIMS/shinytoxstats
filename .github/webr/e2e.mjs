@@ -122,9 +122,12 @@ async function runAnalysis(app, label) {
     const height = box ? Math.round(box.height) : 0;
     check(`${label}: ${id} table visible`, height > 100, `${height} px high`);
   }
-  return app
-    .locator("#endpoints .dataTables_scrollBody table")
-    .evaluate((t) => t.textContent);
+  // DT fills the table body after the card renders, so wait for an endpoint.
+  const body = app.locator("#endpoints .dataTables_scrollBody tbody");
+  await body.getByText("NOEC").waitFor({ timeout: 120000 });
+  const endpoints = await body.evaluate((t) => t.textContent);
+  const trail = await app.locator("#trail").innerText();
+  return `${trail}\n${endpoints}`;
 }
 
 try {
