@@ -15,6 +15,9 @@ permissions: read-all
 
 env:
   WEBR_VERSION: "0.6.0"
+  # The v0.6.0 build image has a pkgdepends that fails on every package. The
+  # v0.6.1 image pins a patched one and builds for the same R 4.6.0.
+  BUILD_IMAGE_VERSION: "0.6.1"
 
 jobs:
   wasm:
@@ -23,20 +26,13 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      # The pkgdepends in the webR 0.6.0 image fails to resolve a GitHub
-      # reference to toxstats, so build it from a local checkout instead.
-      - uses: actions/checkout@v6
-        with:
-          repository: open-AIMS/toxstats
-          path: toxstats-src
-
       - name: Build toxstats
         uses: r-wasm/actions/build-rwasm@v3
         with:
-          packages: local::toxstats-src
+          packages: open-AIMS/toxstats
           repo-path: wasm
           image-path: _image
-          webr-image: ghcr.io/r-wasm/webr:v${{ env.WEBR_VERSION }}
+          webr-image: ghcr.io/r-wasm/webr:v${{ env.BUILD_IMAGE_VERSION }}
 
       - name: Build shinytoxstats
         uses: r-wasm/actions/build-rwasm@v3
@@ -44,7 +40,7 @@ jobs:
           packages: .
           repo-path: wasm
           image-path: _image
-          webr-image: ghcr.io/r-wasm/webr:v${{ env.WEBR_VERSION }}
+          webr-image: ghcr.io/r-wasm/webr:v${{ env.BUILD_IMAGE_VERSION }}
 
       - name: List the repository
         run: find wasm -type f | sort
