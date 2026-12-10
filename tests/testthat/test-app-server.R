@@ -34,6 +34,13 @@ test_that("a worked example runs from choosing it to the endpoints", {
   })
 })
 
+test_that("Results asks for a run before the first one", {
+  shiny::testServer(app_server, {
+    session$setInputs(source = "example", example = "fathead_c1")
+    expect_error(output$results_ui, "press Run the analysis")
+  })
+})
+
 test_that("the reproducible code follows the choices made in the interface", {
   shiny::testServer(app_server, {
     session$setInputs(
