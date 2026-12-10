@@ -76,7 +76,8 @@ downloads R and the packages the application uses, about 80 MB, and later
 visits reuse what it has kept. In our tests on GitHub's build machines the
 example data appeared about 15 seconds after the page was opened, and an
 analysis of a worked example, including the bootstrap interval for the IC25,
-took about 17 to 19 seconds.
+took about 17 to 19 seconds. A fixed set of 19 analyses took about four times
+as long under webR as in R installed on the same machine (175 and 41 seconds).
 
 Each change is checked under webR before the browser version is published. The
 test suites of `toxstats` and `shinytoxstats` are run under webR, and 19
