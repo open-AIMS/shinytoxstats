@@ -5,8 +5,8 @@ Imports: bslib, chk (>= 0.10.0), DT, ggplot2, openxlsx, readxl, shiny,
         toxstats, tools, utils
 Suggests: quarto, testthat (>= 3.0.0), withr
 License: GPL (>= 3)
-MD5sum: a21b1422e69a8304fdde458705a6cbcb
-Built: R 4.6.0; ; 2026-12-10 14:08:08 UTC; unix
+MD5sum: 62c3a02783dbaf84f437f21185da8149
+Built: R 4.6.0; ; 2026-12-11 00:59:32 UTC; unix
 File: shinytoxstats_0.0.0.9000.tgz
 
 Package: toxstats
@@ -16,6 +16,6 @@ Imports: chk (>= 0.10.0), kSamples (>= 1.2.10), stats
 Suggests: boot, covr, ecotoxicology, knitr, MASS, multcomp, mvtnorm,
         nortest, quarto, rmarkdown, testthat (>= 3.0.0), withr
 License: GPL (>= 2)
-MD5sum: e4e3bfb9e1f72d6a4f5ba2dd4514cfcc
-Built: R 4.6.0; ; 2026-12-10 14:07:31 UTC; unix
+MD5sum: a9d9b97dbe93ecba0230741ea09f1ce6
+Built: R 4.6.0; ; 2026-12-11 00:58:54 UTC; unix
 File: toxstats_0.0.0.9000.tgz

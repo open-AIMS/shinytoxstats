@@ -5,7 +5,7 @@ Imports: bslib, chk (>= 0.10.0), DT, ggplot2, openxlsx, readxl, shiny,
         toxstats, tools, utils
 Suggests: quarto, testthat (>= 3.0.0), withr
 License: GPL (>= 3)
-MD5sum: bc6b99d2fe8e3faf4b22865a65d33ffd
+MD5sum: 649a3c91e0113dd283665098b88d7ef4
 NeedsCompilation: no
 
 Package: toxstats
